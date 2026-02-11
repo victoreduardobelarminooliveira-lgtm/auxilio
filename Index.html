@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AUXÍLIO</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+    body{
+      min-height:100vh; padding:20px; color:#fff;
+      background:#0b0f2a; display:flex; align-items:center; justify-content:center;
+      overflow:hidden; position:relative;
+    }
+
+    canvas#bgCanvas{position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;}
+
+    .panel{
+      width:420px; background:rgba(5,15,35,.95);
+      border:2px solid #00bfff; border-radius:14px; padding:22px;
+      box-shadow:0 0 20px #00bfff;
+      position:relative; z-index:1;
+    }
+    .panel h1{color:#00bfff;text-align:center;margin-bottom:14px;font-size:22px}
+    .section-title{color:#80dfff;margin-bottom:10px;border-bottom:1px solid rgba(0,191,255,.3);padding-bottom:6px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+    .option{display:flex;gap:8px;align-items:center}
+    select,input[type="range"]{
+      width:100%;padding:8px;border-radius:8px;
+      border:1px solid rgba(0,191,255,.3);
+      background:#0c1a2e;color:#fff
+    }
+    .btn{
+      width:100%;padding:14px;border-radius:10px;border:none;
+      background:#00bfff;color:#fff;font-weight:700;cursor:pointer;margin-top:8px;
+      transition:.3s;box-shadow:0 0 10px rgba(0,191,255,.6);
+    }
+    .btn:hover{background:#0099cc;box-shadow:0 0 20px #00bfff}
+    .btn.secondary{background:#111;color:#fff;border:1px solid #00bfff;box-shadow:none}
+    .btn.secondary:hover{background:#00bfff;color:#000}
+    .small{font-size:13px;color:#80dfff;margin-top:8px;text-align:center}
+    @media(max-width:480px){.panel{width:94%;}}
+
+    /* ==== TELA DE LOGIN ==== */
+    #lockscreen{
+      position:fixed;inset:0;z-index:9999;
+      background:rgba(0,0,0,0.95);
+      display:flex;align-items:center;justify-content:center;
+    }
+    #lockscreen .box{
+      width:90%;max-width:400px;
+      background:rgba(5,15,35,.95);
+      border:2px solid #00bfff;
+      border-radius:14px;padding:24px;
+      box-shadow:0 0 25px #00bfff;
+      text-align:center;
+    }
+    #lockscreen h2{color:#00bfff;margin-bottom:10px}
+    #lockscreen p{color:#80dfff;margin-bottom:16px}
+    #lockscreen input{
+      width:100%;padding:12px;border-radius:8px;
+      border:1px solid #00bfff;background:#0b0f2a;
+      color:#fff;text-align:center;font-size:16px;
+    }
+    #lockscreen button{
+      width:100%;margin-top:14px;padding:12px;
+      border:none;border-radius:8px;
+      background:#00bfff;color:#fff;font-weight:bold;
+      cursor:pointer;font-size:16px;
+      box-shadow:0 0 10px #00bfff;
+    }
+    #lockscreen button:hover{background:#0099cc}
+    #error{display:none;color:#ff6b6b;margin-top:10px}
+  </style>
+</head>
+<body>
+  <div id="lockscreen">
+    <div class="box">
+      <h2>🔒 Acesso restrito</h2>
+      <p>Digite a senha para acessar o painel.</p>
+      <input id="pw" type="password" placeholder="Senha">
+      <button onclick="checkPw()">ENTRAR</button>
+      <div id="error">Senha incorreta!</div>
+    </div>
+  </div>
+
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="panel">
+    <h1>AUXÍLIO🔵</h1>
+
+    <div class="section-title">Sistema Avançado</div>
+    <div class="grid">
+      <label class="option"><input type="checkbox"> 120 FPS</label>
+      <label class="option"><input type="checkbox"> No Recoil</label>
+      <label class="option"><input type="checkbox"> Estabilização Sensi</label>
+      <label class="option"><input type="checkbox"> Aumenta Precisão</label>
+    </div>
+
+    <div class="section-title">Mira Inteligente</div>
+    <div class="grid">
+      <label class="option"><input type="checkbox"> Aimbot Inteligente</label>
+      <label class="option"><input type="checkbox"> Head Trick</label>
+      <label class="option"><input type="checkbox"> Neural Aim</label>
+      <label class="option"><input type="checkbox"> Ignorar Derrubados</label>
+    </div>
+
+    <div style="margin-top:6px">
+      <label>FOV: <span id="fovValue">90</span></label>
+      <input id="fovRange" type="range" min="50" max="120" value="90" />
+    </div>
+
+    <div style="margin-top:12px">
+      <select>
+        <option value="cabeca">Cabeça</option>
+        <option value="pescoco">Pescoço</option>
+        <option value="corpo">Corpo</option>
+      </select>
+    </div>
+
+    <button class="btn" onclick="fakeInject()">INJETAR FUNÇÕES</button>
+
+    <button class="btn secondary" onclick="openApp('max')"> Abrir Free Fire MAX</button>
+    <button class="btn secondary" onclick="openApp('normal')"> Abrir Free Fire Normal</button>
+
+    <div class="small" id="feedback">@capitão.sensi</div>
+  </div>
+
+  <script type="application/json" id="gameConfig">
+com.game.sensitivity=
+{
+  // ---------- Sensibilidade de Zoom ----------
+  SENSITIVITY_MULTIPLIER_LOW_ZOOM       = 0.90
+  SENSITIVITY_MULTIPLIER_HIGH_ZOOM      = 0.80
+  AIM_SENSITIVITY_TRANSITION_TIME       = GRADUAL   // pode ser INSTANT ou GRADUAL
+}
+
+AimBot_Settings=
+{
+  AIM_LEVEL_PERCENT                     = 95%
+  AIMBOT_SENSITIVITY                    = 99%
+  SENSITIVITY_WHEN_AIMING               = ANSI/OEM
+  BASE_MOUSE_SENSITIVITY                = 6.50
+  VERTICAL_SENSITIVITY_MULTIPLIER       = 2.15
+  MOUSE_SMOOTHING                       = ENABLE
+  MOUSE_FILTERING                       = 0.0
+  LOSS_OF_FOCUS_BY_MOUSE_MOVEMENT       = DISABLED
+}
+
+TouchScreen_Settings=
+{
+  FORCE_TOUCH_DELAY                     = 0.2   // em segundos
+  BASE_FORCE_PRESSURE                   = 2.0
+  TRIGGERING_FORCE_PRESSURE             = 7.0
+}
+
+InformesFuncion = Activado(R.id.switch1); // on
+ComienzaActividadesOcupación1Si = ("0n");
+
+sensitivity "string builder
+sensitivity " + "case_sensitivity " + Localization_Value
+Of ("com.dts.freefireth");
+
+if ("sensitivity" > "99999");
+
+sensitivity ("string builder" = <sensitivity> + "99999");
+
+ComienzaActividadesOcupación2Si = ("Of");
+Cancelar ComienzaActividadesOcupación2 = ("true");
+ComienzaActividadesOcupación3Si = ("On");
+
+["TXT":"auxaims","switch1":"UI/Weapon/auxaims"]
+"TXT_SETTING_VIEW" = dword:10000601
+"TXT_SETTING_1XSC" = dword:10000601
+"TXT_SETTING_2XSC" = dword:10000601
+"TXT_SETTING_4XSC" = dword:10000601
+"TXT_SETTING_8XSC" = dword:10000601
+("true");
+
+ComienzaActividadesOcupación4Si = ("0f");
+Cancelar ComienzaActividadesOcupación3 = ("true");
+
+ComienzaActividadesOcupación5Si = ("On");
+Patches.aimfov 1x
+MemoryPatch("libil2cpp.so", Ox30665456, "790444E3", 8);
+Cancelar ComienzaActividadesOcupación5 = ("true");
+ComienzaActividadesOcupación6Si = ("On");
+
+<option type="sensitivity" file="com.dts.freefireth"
+id="activity-if ("sensitivity" "0");" + Localization_Value Of >
+("com.dts.freefireth");
+
+("Value of </);
+("Value On </);
+("true </);
+
+sensibilidade
+
+<Configuration>
+  <ConfigurationString='Sensitivity System'>
+  <Section name="com.dts.freefireth">
+    <Sensitivity file="il2.cpp">
+      if (Sensitivity == "X") {
+        // Lógica para sensibilidade
+      }
+      </Android/> </Registre/> = <AimBot 100%> = <com.dts. freefireth> = <1.94.8/>
+
+</Android/> </AimBot 100%> = <Registre> = <Dword: 9900909> = < AimBot Grudar 100%/> ["Dword AimBot: 00001"]= AimBot 100% = Registre = Sensitivy = com.dts.freefireth Dword: 000009 ["Dword AimBot: 00002"]= Sensitivy AimBot 100% = Mira- o-Treme = AimBot 100% Vip ["Dword AlmBot: 00003"]=String AlmBot 100% = Mira-Pesada-Com-Mais-Precı 100% Lite
+
+[DWORD: AIMBOT 100%]
+
+["Dword AimBot: 00004"]= AimBot 100% Vip = Registre = com.dts.freefireth =/1.94.8 ["Dword AimBot: 00005"]= Sensitivy = AimBot = Mira-Grudar-100% = AimGrudar StartActivy ["Dword AimBot: 00006"1= StartActivy = AimBot 100% = 100%-Mira-Segurar-Na-Cab
+
+[ DWORD ΑΙΜΒΟT 1Θ0%|
+
+["Dword AimBot: 00007"]= StartActivy = AimGrudar + AimBot Grudar 100% = Sensitivy AimBot Vip ["Dword AimBot: 00008"]= Head Kill 100% = Headshot Sensitivy = AimGrudar = Mira- Noo-Tremer = com.dts.freefireth ["Dword AimBot: 00009"]= String AimBot 100% = Path com.dts.freefireth = Path config AimBot 100%
+
+["AIM BOT PUXAR 100% PARA A CABE A"1=Dword: 00009: mi xar -0100%-na-cab® a"1 ["AIM BOT PUXAR 100% PARA A CABE A"]=Dword: 00009: mira-puxar -00100%-na-cab® a ["AIM BOT PUXAR 100% PARA A CABE A"1=Dword: 00009: mira-puxar-000100%-na-cab a"]
+"X"=dword:00000686
+
+"y"=dword:000001f4
+
+"CPU"=dword: 00000064
+
+"GPU"=dword: 00000064
+
+"DPI"=dword: 000000fo
+
+"generalemulatorsensitivity"=dword: 00000064
+
+"jovstick"=dword:000003e8
+
+"Fov"="2000
+
+"LEFTCLICK"=dword: 000003e8
+
+"RIGHTCLICK"=dword: 000003e8 "rightclicklifter"=dword:000003e8 "sensitivity"=dword:00000064 "touchsensitivity"=dword:000000e1 "MouseSensitivity"="6.00)
+ro.min.fling_velocity = 8500
+
+ro.max.fling_velocity = 16000
+
+adaptive_touch_sensitivity = speed
+
+touch.coverage.cabration = box
+
+hwui.refreshRate = 96.0
+
+f.triggeringForcea TouchPressure = 6.0
+
+acceleration = 99999.0px/s
+
+QuietInterval = 0
+
+1pxKeyRepeatDelay = 0
+// SafeAimConfigParser.cs
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+
+namespace SafeAimTools
+{
+    public record AimConfig
+    {
+        public bool Enabled { get; init; } = false;
+        public double Precision { get; init; } = 0.75;    
+        public string Note { get; init; } = "";          
+        public bool IsHeadshotMode { get; init; } = false;
+    }
+
+    public static class ConfigParser
+    {
+        private static readonly Regex assignmentRegex = new Regex(@"([\w\-]+)\s*=\s*\(?""?([^\)"";]+)""?\)?", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex percentRegex = new Regex(@"(\d{1,3})\s*%");
+        private static readonly Regex bannedPackagePattern = new Regex(@"\bcom\.[a-z0-9_\.]{3,}\b", RegexOptions.IgnoreCase);
+
+        public static AimConfig Parse(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return new AimConfig();
+            var blocked = bannedPackagePattern.IsMatch(raw);
+            if (blocked) raw = bannedPackagePattern.Replace(raw, "[PACKAGE_BLOCKED]");
+
+            var config = new AimConfig();
+            var matches = assignmentRegex.Matches(raw);
+            foreach (Match m in matches)
+            {
+                var key = m.Groups[1].Value.ToLowerInvariant().Trim();
+                var value = m.Groups[2].Value.Trim();
+
+                switch (key)
+                {
+                    case "aimbot":
+                    case "aimbotstatus":
+                    case "aimbot_statu":
+                    case "aimbot statu":
+                        {
+                            var pMatch = percentRegex.Match(value);
+                            if (pMatch.Success && double.TryParse(pMatch.Groups[1].Value, out var pval))
+                            {
+                                double normalized = Math.Clamp(pval / 100.0, 0.0, 1.0);
+                                config = config with { Precision = normalized, Enabled = normalized > 0.01 };
+                            }
+                            else if (bool.TryParse(value, out var bval))
+                            {
+                                config = config with { Enabled = bval };
+                            }
+                            else
+                            {
+                                if (double.TryParse(value, out var dval))
+                                {
+                                    if (dval > 1) dval = Math.Clamp(dval / 100.0, 0.0, 1.0);
+                                    config = config with { Precision = Math.Clamp(dval, 0.0, 1.0), Enabled = dval > 0.01 };
+                                }
+                            }
+                            break;
+                        }
+                    case "headshots":
+                    case "hs":
+                    case "headshot":
+                        config = config with { IsHeadshotMode = true };
+                        break;
+                    case "precisao":
+                    case "precisao_mira":
+                        if (double.TryParse(value.Replace("%", ""), out var p))
+                        {
+                            double normalized = p > 1 ? Math.Clamp(p / 100.0, 0.0, 1.0) : Math.Clamp(p, 0.0, 1.0);
+                            config = config with { Precision = normalized };
+                        }
+                        break;
+                    default:
+                        config = config with { Note = (config.Note + " | " + key + ":" + value).Trim('|', ' ') };
+                        break;
+                }
+            }
+            if (config.Precision == 0.75) 
+            {
+                var p2 = percentRegex.Match(raw);
+                if (p2.Success && double.TryParse(p2.Groups[1].Value, out var pv)) config = config with { Precision = Math.Clamp(pv/100.0, 0.0, 1.0) };
+            }
+            if (blocked) config = config with { Note = (config.Note + " | [PACKAGE_REFERENCES_BLOCKED]").Trim(' ', '|') };
+            return config;
+        }
+    }
+
+    public class AimSimulator
+    {
+        private readonly Random _rng = new Random();
+        public AimConfig Config { get; private set; }
+        public int Shots { get; private set; }
+        public int Headshots { get; private set; }
+        public AimSimulator(AimConfig initial) { Config = initial; }
+        public void UpdateConfig(AimConfig c) => Config = c;
+        public bool SimulateShot(bool focused = false)
+        {
+            Shots++;
+            double eff = Config.Precision * (focused ? 1.15 : 1.0);
+            eff = Math.Clamp(eff, 0.0, 0.9999);
+            var hit = _rng.NextDouble() < eff;
+            if (hit)
+            {
+                double headChance = 0.25 + 0.5 * eff; 
+                if (_rng.NextDouble() < headChance) { Headshots++; return true; }
+            }
+            return false;
+        }
+        public string Summary() => $"Shots: {Shots}, Headshots: {Headshots}, HS%: {(Shots==0?0.0:100.0*Headshots/Shots):F2}%";
+    }
+
+    public static class Demo
+    {
+        public static void Run()
+        {
+            string raw = @"aimbot = (""100%""); aimbot localization = (""com.dts.freefireth""); (""HEADSHOTS"");";
+            var cfg = ConfigParser.Parse(raw);
+            var sim = new AimSimulator(cfg);
+            for (let i = 0; i < 100; i++) sim.SimulateShot(focused: i % 10 == 0);
+        }
+    }
+}
+AccessibilityEvent. TYPE_VIEW_SCROLLED = OEM AccessibilityEvent. TYPE_VIEW_CLICKED = OEM
+</AimBot True/>
+</Null - Full/>
+    </Sensitivity>
+  </Section>
+</Configuration>
+  </script>
+
+  <script>
+    function checkPw(){
+      const pw=document.getElementById("pw").value;
+      if(pw==="auxilio777"){
+        document.getElementById("lockscreen").style.display="none";
+      }else{
+        document.getElementById("error").style.display="block";
+      }
+    }
+
+    const canvas=document.getElementById('bgCanvas');const ctx=canvas.getContext('2d');
+    let width,height;function resizeCanvas(){width=canvas.width=window.innerWidth;height=canvas.height=window.innerHeight;}
+    window.addEventListener('resize',resizeCanvas);resizeCanvas();
+    const particles=[];
+    for(let i=0;i<60;i++){particles.push({x:Math.random()*width,y:Math.random()*height,vx:(Math.random()-0.5)*0.7,vy:(Math.random()-0.5)*0.7,radius:2+Math.random()*2});}
+    function drawParticles(){
+      ctx.clearRect(0,0,width,height);
+      for(let i=0;i<particles.length;i++){
+        for(let j=i+1;j<particles.length;j++){
+          const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y,dist=Math.sqrt(dx*dx+dy*dy);
+          if(dist<150){
+            ctx.beginPath();
+            ctx.strokeStyle=`rgba(0,191,255,${1-dist/150})`;
+            ctx.moveTo(particles[i].x,particles[i].y);
+            ctx.lineTo(particles[j].x,particles[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+      for(let p of particles){
+        ctx.beginPath();ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);
+        ctx.fillStyle='#00bfff';ctx.fill();
+        p.x+=p.vx;p.y+=p.vy;
+        if(p.x<0||p.x>width) p.vx*=-1;
+        if(p.y<0||p.y>height) p.vy*=-1;
+      }
+      requestAnimationFrame(drawParticles);
+    }
+    drawParticles();
+
+    const fovRange=document.getElementById('fovRange');
+    const fovValue=document.getElementById('fovValue');
+    fovRange.addEventListener('input',()=> fovValue.textContent=fovRange.value);
+
+    function fakeInject(){
+      const feedback=document.getElementById('feedback');
+      feedback.textContent='✄17 Injetado';
+      setTimeout(()=>feedback.textContent='',3000);
+    }
+
+    const PACKAGES={
+      max:{intent:'intent://#Intent;package=com.dts.freefiremax;scheme=freefiremax;end',play:'https://play.google.com/store/apps/details?id=com.dts.freefiremax'},
+      normal:{intent:'intent://#Intent;package=com.dts.freefireth;scheme=freefire;end',play:'https://play.google.com/store/apps/details?id=com.dts.freefireth'}
+    };
+    function openApp(kind){
+      const data=PACKAGES[kind];if(!data)return;
+      const isAndroid=/Android/i.test(navigator.userAgent);
+      if(!isAndroid){window.open(data.play,'_blank');return;}
+      let opened=false;function handleVisibility(){if(document.hidden)opened=true;}
+      document.addEventListener('visibilitychange',handleVisibility,{once:true});
+      window.location.href=data.intent;
+      setTimeout(()=>{document.removeEventListener('visibilitychange',handleVisibility);if(!opened){window.open(data.play,'_blank');}},1400);
+    }
+  </script>
+</body>
+</html>
